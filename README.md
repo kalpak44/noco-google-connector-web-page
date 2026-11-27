@@ -1,7 +1,8 @@
 # noco-google-connector-web-page
 
 Static landing page, privacy policy and terms of service for the **Google Connector**
-NocoBase plugin, served at <https://noco-google-connector.pavel-usanli.online/>.
+NocoBase plugin, served on GitHub Pages at
+<https://kalpak44.github.io/noco-google-connector-web-page/>.
 
 The plugin itself has moved to
 [kalpak44/deepcraft-nocobase](https://github.com/kalpak44/deepcraft-nocobase/tree/main/plugins/plugin-noco-google-connector)
@@ -11,9 +12,7 @@ website — issues and pull requests about plugin code belong in the new repo.
 ## Contents
 
 ```
-site/                      docker build context
-  Dockerfile               nginx:alpine image serving the pages
-  .dockerignore
+site/
   .htmlvalidate.json       markup rules the build enforces
   public/                  everything served at the web root
     index.html             landing page
@@ -21,28 +20,25 @@ site/                      docker build context
     tos.html               terms of service (required for Google OAuth verification)
     robots.txt
     sitemap.xml
-  conf/
-    nginx.conf             nginx server config
 ```
 
 The build validates `public/*.html` and fails on malformed markup, so a broken page
-cannot reach the image. `.htmlvalidate.json` turns off three stylistic rules the
+is never deployed. `.htmlvalidate.json` turns off three stylistic rules the
 existing pages trip on; structural errors stay fatal.
 
 ## Local preview
 
 ```bash
-docker build -t noco-google-connector-web-page site
-docker run --rm -p 8080:80 noco-google-connector-web-page
+npx html-validate "site/public/*.html"
+python3 -m http.server 8080 --directory site/public
 # http://localhost:8080
 ```
 
 ## Deploy
 
-`.github/workflows/publish.yml` builds `site/` on every pull request and every push
-to `main` that touches it. A push publishes `ghcr.io/kalpak44/noco-google-connector-web-page`,
-tagged with the short commit SHA and `latest`, then triggers the cluster deploy; a pull
-request builds the image but publishes nothing.
+`.github/workflows/publish.yml` validates `site/` on every pull request and every push
+to `main` that touches it. A push to `main` deploys `site/public` to GitHub Pages; a pull
+request validates and deploys nothing.
 
 ## License
 
